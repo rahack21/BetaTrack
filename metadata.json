@@ -1,0 +1,6 @@
+{
+  "name": "BetaTrack",
+  "description": "Track how many days apps stay installed on your phone, log daily closed beta test check-ins, and manage or uninstall completed beta apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
