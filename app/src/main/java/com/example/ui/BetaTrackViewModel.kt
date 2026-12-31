@@ -384,7 +384,10 @@ class BetaTrackViewModel(
         }
     }
 
+    private var lastUninstallPackage: String? = null
+
     fun requestUninstall(packageName: String) {
+        lastUninstallPackage = packageName
         val intent = packageInspector.buildUninstallIntent(packageName)
         viewModelScope.launch {
             _events.emit(UiEvent.LaunchUninstall(intent, packageName))
@@ -400,6 +403,8 @@ class BetaTrackViewModel(
 
     fun onUninstallActivityFinished() {
         viewModelScope.launch {
+            val targetPkg = lastUninstallPackage
+            lastUninstallPackage = null
             repository.syncWithDevicePackages()
             _clockTick.value = System.currentTimeMillis()
             val queue = _uninstallQueue.value
@@ -408,9 +413,18 @@ class BetaTrackViewModel(
                 _uninstallQueue.value = remaining
                 if (remaining.isNotEmpty()) {
                     val next = remaining.first()
+                    lastUninstallPackage = next
                     _events.emit(UiEvent.LaunchUninstall(packageInspector.buildUninstallIntent(next), next))
                 } else {
                     _events.emit(UiEvent.ShowMessage("Cleanup queue finished"))
+                }
+            } else if (targetPkg != null) {
+                val app = dashboardState.value.allApps.firstOrNull { it.packageName == targetPkg }
+                val label = app?.appName ?: targetPkg
+                if (!packageInspector.isPackageInstalled(targetPkg)) {
+                    _events.emit(UiEvent.ShowMessage("$label uninstalled"))
+                } else {
+                    _events.emit(UiEvent.ShowMessage("$label is still installed"))
                 }
             }
         }
@@ -426,7 +440,7 @@ class BetaTrackViewModel(
     fun removeFromTracker(packageName: String, appName: String) {
         viewModelScope.launch {
             repository.removeFromTracker(packageName)
-            _events.emit(UiEvent.ShowMessage("Removed $appName from tracker"))
+            _events.emit(UiEvent.ShowMessage("Removed $appName from BetaTrack"))
         }
     }
 

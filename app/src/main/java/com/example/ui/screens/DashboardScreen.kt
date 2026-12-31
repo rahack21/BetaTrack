@@ -113,6 +113,7 @@ fun DashboardScreen(
     onCheckInClick: (String) -> Unit,
     onOpenAppClick: (TrackedAppEntity) -> Unit,
     onUninstallConfirmed: (String) -> Unit,
+    onRemoveFromTracker: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchExpanded by remember { mutableStateOf(false) }
@@ -127,6 +128,12 @@ fun DashboardScreen(
                 val pkg = candidate.packageName
                 uninstallCandidate = null
                 onUninstallConfirmed(pkg)
+            },
+            onRemoveFromTracker = {
+                val pkg = candidate.packageName
+                val name = candidate.appName
+                uninstallCandidate = null
+                onRemoveFromTracker(pkg, name)
             }
         )
     }
@@ -312,7 +319,8 @@ fun DashboardScreen(
                                 onClick = { onAppClick(app.packageName) },
                                 onCheckInClick = { onCheckInClick(app.packageName) },
                                 onOpenClick = { onOpenAppClick(app) },
-                                onUninstallClick = { uninstallCandidate = app }
+                                onUninstallClick = { uninstallCandidate = app },
+                                onRemoveClick = { onRemoveFromTracker(app.packageName, app.appName) }
                             )
                         }
                     }
@@ -358,7 +366,8 @@ fun DashboardScreen(
                                 onClick = { onAppClick(app.packageName) },
                                 onCheckInClick = { onCheckInClick(app.packageName) },
                                 onOpenClick = { onOpenAppClick(app) },
-                                onUninstallClick = { uninstallCandidate = app }
+                                onUninstallClick = { uninstallCandidate = app },
+                                onRemoveClick = { onRemoveFromTracker(app.packageName, app.appName) }
                             )
                         }
                     }
@@ -583,6 +592,7 @@ fun TrackedAppCard(
     onCheckInClick: () -> Unit,
     onOpenClick: () -> Unit,
     onUninstallClick: () -> Unit,
+    onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val statusColors = LocalStatusColors.current
@@ -850,6 +860,36 @@ fun TrackedAppCard(
                                 modifier = Modifier.size(20.dp)
                             )
                         }
+                    }
+                }
+            } else {
+                Surface(
+                    color = statusColors.removedContainer.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onRemoveClick)
+                        .testTag("remove_uninstalled_button_${app.packageName}")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = "Remove ${app.appName} from tracker",
+                            tint = statusColors.removed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Remove from BetaTrack",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = statusColors.onRemovedContainer
+                        )
                     }
                 }
             }

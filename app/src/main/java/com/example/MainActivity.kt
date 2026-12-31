@@ -212,10 +212,13 @@ private fun BetaTrackApp(viewModel: BetaTrackViewModel) {
 
                 "detail" -> {
                     val pkg = selectedDetailPackage.orEmpty()
+                    val fallbackApp = remember(pkg, dashboardState.allApps) {
+                        dashboardState.allApps.firstOrNull { it.packageName == pkg }
+                    }
                     val observedApp by remember(pkg) { viewModel.observeApp(pkg) }
                         .collectAsStateWithLifecycle()
                     AppDetailScreen(
-                        app = observedApp,
+                        app = observedApp ?: fallbackApp,
                         packageInspector = viewModel.packageInspector,
                         onBack = { selectedDetailPackage = null },
                         onToggleDateCheckIn = viewModel::toggleDateCheckIn,
@@ -418,6 +421,7 @@ private fun TabContent(
             onCheckInClick = viewModel::toggleTodayCheckIn,
             onOpenAppClick = viewModel::openTrackedApp,
             onUninstallConfirmed = viewModel::requestUninstall,
+            onRemoveFromTracker = viewModel::removeFromTracker,
             modifier = modifier
         )
 

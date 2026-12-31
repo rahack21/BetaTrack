@@ -272,7 +272,8 @@ fun StatusPill(
 fun UninstallConfirmDialog(
     app: TrackedAppEntity,
     onDismiss: () -> Unit,
-    onConfirmUninstall: () -> Unit
+    onConfirmUninstall: () -> Unit,
+    onRemoveFromTracker: (() -> Unit)? = null
 ) {
     val statusColors = LocalStatusColors.current
     val days = app.daysInstalled()
@@ -292,20 +293,20 @@ fun UninstallConfirmDialog(
         title = {
             Text(
                 text = if (goalMet) {
-                    "Ready to Uninstall?"
+                    "Remove or Uninstall?"
                 } else {
-                    "Uninstall Early?"
+                    "Remove ${app.appName}?"
                 },
                 style = MaterialTheme.typography.titleLarge
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = if (goalMet) {
-                        "${app.appName} has been installed for $days day${if (days == 1) "" else "s"} — completing your ${app.goalDays}-day closed beta goal! Android will open the system uninstall prompt."
+                        "${app.appName} has been installed for $days day${if (days == 1) "" else "s"} — completing your ${app.goalDays}-day closed beta goal! You can uninstall it from your phone or remove it from BetaTrack only."
                     } else {
-                        "${app.appName} is at Day $days of ${app.goalDays} ($remaining day${if (remaining == 1) "" else "s"} left). Uninstalling early may interrupt your closed beta testing requirement."
+                        "${app.appName} is at Day $days of ${app.goalDays} ($remaining day${if (remaining == 1) "" else "s"} left). Uninstalling from your phone may interrupt your closed beta test, or you can remove it from BetaTrack only."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -323,6 +324,17 @@ fun UninstallConfirmDialog(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                }
+                if (onRemoveFromTracker != null) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = onRemoveFromTracker,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("remove_tracker_only_button")
+                    ) {
+                        Text("Remove from BetaTrack Only")
+                    }
                 }
             }
         },
@@ -348,7 +360,7 @@ fun UninstallConfirmDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("cancel_uninstall_button")
             ) {
-                Text("Keep Installed")
+                Text("Keep")
             }
         }
     )

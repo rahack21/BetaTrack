@@ -105,7 +105,12 @@ fun AppDetailScreen(
     BackHandler(onBack = onBack)
 
     if (app == null) {
-        LaunchedEffect(Unit) { onBack() }
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
         return
     }
 

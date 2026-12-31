@@ -75,6 +75,12 @@ fun CleanupScreen(
                 val pkg = candidate.packageName
                 uninstallCandidate = null
                 onUninstallSingle(pkg)
+            },
+            onRemoveFromTracker = {
+                val pkg = candidate.packageName
+                val name = candidate.appName
+                uninstallCandidate = null
+                onRemoveHistory(pkg, name)
             }
         )
     }

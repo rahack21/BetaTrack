@@ -104,8 +104,11 @@ class PackageInspector(private val context: Context) {
     fun buildUninstallIntent(packageName: String): Intent {
         return Intent(Intent.ACTION_DELETE).apply {
             data = Uri.parse("package:$packageName")
-            putExtra(Intent.EXTRA_RETURN_RESULT, true)
         }
+    }
+
+    fun isPackageInstalled(packageName: String): Boolean {
+        return getPackageInfoSafe(packageName) != null
     }
 
     fun openAppDetailsSettings(packageName: String): Boolean {
